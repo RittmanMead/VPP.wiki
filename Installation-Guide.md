@@ -2,7 +2,7 @@
 
 To Install the Visual Plugin Pack perform the following steps
 
-* Download the [Latest Version](https://github.com/RittmanMead/Visual-Plugin-Pack-for-OBIEE/archive/master.zip)
+* Download the [Latest Version](https://github.com/RittmanMead/VPP/archive/master.zip)
 * Deploy to Weblogic
 * Modify common.js
 
