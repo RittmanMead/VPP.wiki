@@ -1,8 +1,7 @@
-% Installing RMVPP
 
 # Introduction
 
-RMVPP is a plug-in written by Rittman Mead for Oracle Business Intelligence Enterprise Edition (OBIEE). In enables the use of custom advanced data visualisations beyond what is natively possible within the product. This install guide is for **OBIEE 11.1.1.9**.
+RMVPP is a plug-in written by Rittman Mead for Oracle Business Intelligence Enterprise Edition (OBIEE). In enables the use of custom advanced data visualisations beyond what is natively possible within the product.
 
 RMVPP is a self-contained set of code that is deployed in three phases:
 
