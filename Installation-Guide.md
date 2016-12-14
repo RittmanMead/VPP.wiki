@@ -1,86 +1,74 @@
-#Overview
+% Installing RMVPP
 
-To Install the Visual Plugin Pack perform the following steps
+# Introduction
 
-* Download the [Latest Version](https://github.com/RittmanMead/VPP/archive/master.zip)
-* Deploy to Weblogic
-* Modify common.js
+RMVPP is a plug-in written by Rittman Mead for Oracle Business Intelligence Enterprise Edition (OBIEE). In enables the use of custom advanced data visualisations beyond what is natively possible within the product. This install guide is for **OBIEE 11.1.1.9**.
 
-##Deploying to Weblogic
+RMVPP is a self-contained set of code that is deployed in three phases:
 
-Extract the downloaded zip file to a temporary directory. The will create a "Visual-Plugin-Pack-for-OBIEE" subdirectory. Within this directory you will find a "rmvpp" folder, copy this folder to the following location
+* Standalone WebLogic Server (WLS) deployment
+* Integration with existing OBIEE javascript file
+* Restart OBIEE services
 
-###On Windows
+# Installation
 
-    <FMW HOME>\instances\instance1\bifoundation\OracleBIPresentationServicesComponent\coreapplication_obips1\analyticsRes\
+This installation is to be run on the OBIEE server. It assumes that it is not a multi-node OBIEE cluster.
 
-###On Linux
-    
-    <FMW HOME>/instances/instance1/bifoundation/OracleBIPresentationServicesComponent/coreapplication_obips1/analyticsRes/
+## Pre-requisites
 
-Open up the Weblogic Server Administration Console and
-"Click Lock and Edit"
+As the system owner you need the following:
 
-![](https://cloud.githubusercontent.com/assets/4244838/7180797/e341f0b0-e43c-11e4-8e61-a07d58a0bbe7.png)
+1. The **RMVPP installation files**, which you should have been provided already. Available from the [Git repository](https://github.com/RittmanMead/VPP).
+2. Access to the Weblogic Console, e.g. `http://server:7001/console`.
+3. Access to he home folder of your OBIEE installation (**FMW_HOME**)
+4. Access to the folder in which you will store the RMVPP installation. This should be **outside of your OBIEE installation folder** so as to not interfere with upgrades and patching.
+	* If your OBIEE installation is `/u01/app/oracle/product/fmw` then you may choose to home the RMVPP installation in `/u01/deployments/rmvpp`. This is just a suggestion, and you are free to use your own location strategy.
 
-Navigate to Deployments.
+## Installation Script
 
-![](https://cloud.githubusercontent.com/assets/4244838/7180872/88bcff76-e43d-11e4-9ea7-8f40a4cc0e0b.png)
+This script is only certified for **11.1.1.9.x**. Please refer to manual installations for other versions. Make sure the Administration server is running before beginning installation.
 
-Click "Install".
+1. Edit the script `/install.sh` and amend the **`export`** variables at the top of the script. No other changes are needed.
+2. Run the `install.sh` script. It will run some WLST (WebLogic Scripting Tool) code to deploy RMVPP and update some `common.js` files.
 
-![](https://cloud.githubusercontent.com/assets/4244838/7180871/88a8d4b0-e43d-11e4-8c95-237ed38e2b51.png)
+## Manual Installation
 
-Select the rmvpp directory and click "Next".
+If the script does not work, or you are using Windows for the OBIEE server, a manual installation can be attempted.
 
-![](https://cloud.githubusercontent.com/assets/4244838/7181007/c32d09fc-e43e-11e4-828c-4fdbca77d00f.png)
+1. Deploy the `rmvpp` directory to Weblogic (see [here](http://www.rittmanmead.com/2010/12/oracle-bi-ee-11g-styles-skins-custom-xml-messages/) for a custom deployment example)
+	* Deploy as an **application**
+	* On all parts of the `bi_cluster` but not the `AdminServer`
+	* Check *I will make the deployment accessible from the following location*
+2. *Optional* Set the configuration for the deployment to allow automatic updating:
+	* Servlet Reload Check (in seconds): 1
+	* Resource Reload Check (in seconds): 1
+	* JSP Page Check (in seconds): 1
+3. Activate and start the deployment
+4. Locate `common.js` files in the BI installation. Default locations for different versions shown below:
 
-Select "Install this deployment as an application" and click "Next".
+**11.1.1.7**
 
-![](https://cloud.githubusercontent.com/assets/4244838/7181006/c32a50c2-e43e-11e4-8773-79c8f2c4cf18.png)
+* `$FMW_HOME/user_projects/domains/bifoundation_domain/servers/bi_server1/tmp/_WL_user/analytics_11.1.1/7dezjl/war/res/b_mozilla/common.js`
+* `$FMW_HOME/Oracle_BI1/bifoundation/web/appv2/res/b_mozilla/common.js`
 
-Select "bi_server1" and click "Next".
+**11.1.1.9**
 
-![](https://cloud.githubusercontent.com/assets/4244838/7181004/c31ba130-e43e-11e4-838b-c9a6085f5731.png)
-
-Select "I will make the deployment accessible from the following location" and click "Next".
-
-![](https://cloud.githubusercontent.com/assets/4244838/7181002/c31b4e4c-e43e-11e4-9f1f-bfd51c78797e.png)
-
-Select "No, I will review the configuration later." and click "Finish".
-
-![](https://cloud.githubusercontent.com/assets/4244838/7181005/c31d53fe-e43e-11e4-897f-b37631ccd5ff.png)
-
-Click "Activate Changes".
-
-![](https://cloud.githubusercontent.com/assets/4244838/7181003/c31b6b84-e43e-11e4-8449-9049f4d16250.png)
-
-Locate and select the "rmvpp" application from the deployment list. Click "Start" and then "Servicing all requests"
-
-![](https://cloud.githubusercontent.com/assets/4244838/7181000/c3189364-e43e-11e4-9555-74e4f2d88ca0.png)
-
-The application should now be ready.
-
-![](https://cloud.githubusercontent.com/assets/4244838/7181192/7d317990-e440-11e4-8195-7671b6dc2806.png)
-
-##Modifying common.js
-
-In order for the Visual Plugin Pack to be loaded on every page within OBIEE, common.js needs to be modified.
-
-The following single line of code needs to be added to the start of common.js.
-
-    var src = document.createElement('script');src.setAttribute("type", "text/JavaScript");src.setAttribute("src", "/rmvpp/rmvpp.js");parent.document.getElementsByTagName("head")[0].appendChild(src);
-
-common.js must be modified in the following 2 locations.
-
-###On Windows
-
-    <FMW HOME>\user_projects\domains\bifoundation_domain\servers\bi_server1\tmp\_WL_user\analytics_11.1.1\7dezjl\war\res\b_mozilla\common.js
-    <FMW HOME>\Oracle_BI1\bifoundation\web\appv2\res\b_mozilla\common.js  
-
-###On Linux
-
-    <FMW HOME>/user_projects/domains/bifoundation_domain/servers/bi_server1/tmp/_WL_user/analytics_11.1.1/7dezjl/war/res/b_mozilla/common.js
-    <FMW HOME>/Oracle_BI1/bifoundation/web/appv2/res/b_mozilla/common.js 
+**NOTE**: The subdirectory under `analytics` will have a randomly generated name, so you will need to find it manually.
+* `$FMW_HOME/instances/instance1/tmp/OracleBIPresentationServicesComponent/coreapplication_obips1/earmanager/analytics/8mr0HxRkelhRp5pEz2uDoQ/res/b_mozilla/`
 
 
+**12c**
+
+**NOTE**: The subdirectory under `analytics` will have a randomly generated name, so you will need to find it manually.
+
+* `$FMW_HOME/user_projects/domains/bi/servers/bi_server1/tmp/_WL_user/analytics/eiguw6/war/res/b_mozilla/common.js`
+* `$FMW_HOME/user_projects/domains/bi/servers/bi_server1/tmp/_WL_user/analytics/za01ic/war/res/b_mozilla/common.js`
+* `$FMW_HOME/user_projects/domains/bi/servers/obips1/tmp/earmanager/analytics/yFQcjPLJ6hS6h3PCt4KoZA/res/b_mozilla/common.js`
+
+5. Prepend the following code to each file:
+
+```
+var src = document.createElement('script');src.setAttribute("type", "text/JavaScript");src.setAttribute("src", "/rmvpp/rmvpp.js");parent.document.getElementsByTagName("head")[0].appendChild(src);
+```
+
+6. Restart the OBIEE stack
